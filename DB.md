@@ -4,10 +4,13 @@ Persistance des joueurs et des frappes. **Aucun secret ici** (cf. `.env.local`, 
 
 ## Où
 
-Base **isolée** `nukemycity` sur le VPS Hetzner mutualisé (même infra que footballstat, cf. son `OPS.md`). Rôle dédié `nukemycity_user`, password dans `/opt/stack/.env` du VPS (`NUKEMYCITY_DB_PASSWORD`). Ne touche à aucune autre base.
+Base **isolée** `nukemycity` sur le VPS Hetzner mutualisé (même infra que footballstat, cf. son `OPS.md`). Ne touche à aucune autre base.
 
-- **Runtime** (`DATABASE_URL`) : pooler PgBouncer TLS `db.footballstat.fr:6432/nukemycity?sslmode=verify-full`
-- **Migrations** (`DIRECT_URL`) : Postgres direct via tunnel SSH `ssh -N -L 5433:127.0.0.1:5432 b4d@<vps>`
+- **Runtime** (`DATABASE_URL`) : rôle `nukemycity_app`, via le pooler PgBouncer TLS `db.contratlocationfacile.fr:6432/nukemycity?sslmode=verify-full`
+- **Migrations** (`DIRECT_URL`) : rôle `nukemycity_migrator`, via Postgres direct et le tunnel SSH `ssh -N -L 5433:127.0.0.1:5432 b4d@<vps>`
+- **Propriété** : rôle `nukemycity_owner`, `NOLOGIN`, propriétaire de la base, du schéma `drizzle` et de tous les objets
+
+Les mots de passe sont dans `.env.local` et dans `/opt/stack/.env` sous `NUKEMYCITY_APP_DB_PASSWORD` et `NUKEMYCITY_MIGRATOR_DB_PASSWORD`. L'ancien rôle `nukemycity_user` est neutralisé (`NOLOGIN`, zéro connexion, aucun mot de passe, objet ou privilège).
 
 ## Schéma (Drizzle — `src/db/schema.ts`)
 
